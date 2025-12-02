@@ -7,7 +7,7 @@ services:
     container_name: postgres
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: Swetha@09
+      POSTGRES_PASSWORD: rayzriyaz
       POSTGRES_DB: status_track
     ports:
       - "5432:5432"
@@ -101,9 +101,9 @@ services:
     build: .
     container_name: status-tracking-app
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/status_track
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/status_track
       - SPRING_DATASOURCE_USERNAME=postgres
-      - SPRING_DATASOURCE_PASSWORD=Swetha@09
+      - SPRING_DATASOURCE_PASSWORD=rayzriyaz
       - SPRING_DATA_REDIS_SENTINEL_MASTER=mymaster
       - SPRING_DATA_REDIS_SENTINEL_NODES=sentinel1:26379,sentinel2:26379,sentinel3:26379
     ports:

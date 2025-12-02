@@ -1,4 +1,4 @@
-package com.example.status.config;
+package com.example.status.service;
 
 import jakarta.annotation.PostConstruct;
 import org.springframework.data.redis.core.StringRedisTemplate;

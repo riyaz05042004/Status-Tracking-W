@@ -18,14 +18,14 @@ public class OrderStateHistoryEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "distributor_id", nullable = false)
-    private String distributorId;
+    @Column(name = "file_id")
+    private String fileId;
 
-    @Column(name = "fund_id", nullable = false)
-    private String fundId;
-
-    @Column(name = "order_id", nullable = false)
+    @Column(name = "order_id")
     private String orderId;
+
+    @Column(name = "distributor_id")
+    private String distributorId;
 
     @Column(name = "previous_state")
     private String previousState;
@@ -33,6 +33,12 @@ public class OrderStateHistoryEntity {
     @Column(name = "current_state", nullable = false)
     private String currentState;
 
+    @Column(name = "source_service")
+    private String sourceService;
+
+    @Column(name = "mqid")
+    private String mqid;
+
     @Column(name = "event_time", nullable = false)
-    private LocalDateTime eventTime;  
+    private LocalDateTime eventTime;
 }
