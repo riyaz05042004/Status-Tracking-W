@@ -6,6 +6,65 @@ The Status Tracking service now supports flexible JSON payloads from multiple mi
 
 ---
 
+## Quick Start: How Other Services Push to Redis
+
+1) Connect to Redis Sentinel (recommended)
+```properties
+spring.data.redis.sentinel.master=mymaster
+spring.data.redis.sentinel.nodes=sentinel1:26379,sentinel2:26379,sentinel3:26379
+```
+
+2) Add dependency (Java/Spring)
+```xml
+<dependency>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-data-redis</artifactId>
+</dependency>
+```
+
+3) Send to the stream (`status-stream`) with a JSON payload in the `payload` field:
+```java
+// Java (Spring Boot)
+@Autowired StringRedisTemplate redisTemplate;
+ObjectMapper om = new ObjectMapper();
+
+public void sendTradeCapture(String fileId, String status) throws Exception {
+    String json = om.writeValueAsString(Map.of(
+        "fileId", fileId,
+        "sourceservice", "trade-capture",
+        "status", status
+    ));
+    redisTemplate.opsForStream().add("status-stream", Map.of("payload", json));
+}
+```
+
+```javascript
+// Node.js (ioredis with Sentinel)
+const Redis = require('ioredis');
+const client = new Redis({
+  name: 'mymaster',
+  sentinels: [
+    { host: 'sentinel1', port: 26379 },
+    { host: 'sentinel2', port: 26379 },
+    { host: 'sentinel3', port: 26379 },
+  ],
+});
+
+async function sendOrderUpdate(fileId, orderId, firmId, status) {
+  const payload = { fileId, order_id: orderId, firm_id: firmId, sourceservice: 'order-service', status };
+  await client.xadd('status-stream', '*', 'payload', JSON.stringify(payload));
+}
+```
+
+4) CLI example (for smoke tests)
+```bash
+docker exec redis-master redis-cli XADD status-stream "*" payload '{"fileId":"FILE001","sourceservice":"trade-capture","status":"PROCESSING"}'
+```
+
+ACK behavior: XADD returns a Redis stream ID (your producer-side confirmation of acceptance). The consumer ACKs after the row is written to PostgreSQL; if DB fails, the message stays pending and is retried.
+
+---
+
 ## Supported Payload Formats
 
 ### Format 1: Trade-Capture Service
