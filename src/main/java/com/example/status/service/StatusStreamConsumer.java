@@ -16,9 +16,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import org.springframework.data.domain.Range;
 import java.util.ArrayList;
-import org.springframework.data.redis.connection.stream.PendingMessage;
-import org.springframework.data.redis.connection.stream.PendingMessages;
-import org.springframework.data.redis.connection.stream.RecordId;
 import java.util.List;
 import java.util.Map;
 
@@ -104,6 +101,10 @@ public class StatusStreamConsumer {
             writeToDatabase(recordId, data);
             redisTemplate.opsForStream().acknowledge(STREAM_KEY, GROUP_NAME, message.getId());
             System.out.println("ACK SENT for " + recordId);
+
+            //new added 
+            redisTemplate.opsForStream().delete(STREAM_KEY, message.getId());
+
         } catch (Exception e) {
             System.err.println("DB failed. Message NOT ACKED: " + recordId);
             e.printStackTrace();
